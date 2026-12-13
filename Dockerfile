@@ -1,4 +1,4 @@
-FROM wordpress:7.1-php8.3-apache
+FROM wordpress:7.2-php8.4-apache
 
 RUN apt-get update && \
 	apt-get install -y  --no-install-recommends ssl-cert && \
@@ -8,7 +8,7 @@ RUN apt-get update && \
 
 ENV PHP_INI_PATH="/usr/local/etc/php/php.ini"
 
-RUN pecl install xdebug-3.5.1 && docker-php-ext-enable xdebug \
+RUN pecl install xdebug-3.5.3 && docker-php-ext-enable xdebug \
     && echo "xdebug.mode=debug" >> ${PHP_INI_PATH} \
     && echo "xdebug.client_port=9003" >> ${PHP_INI_PATH} \
     && echo "xdebug.client_host=host.docker.internal" >> ${PHP_INI_PATH} \

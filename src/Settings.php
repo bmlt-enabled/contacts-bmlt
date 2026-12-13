@@ -10,6 +10,8 @@ require_once 'Helpers.php';
  */
 class Settings
 {
+    const DONATE_URL = 'https://bmltproject.org/donate/';
+
     /**
      * Instance of the Helpers class.
      *
@@ -48,6 +50,9 @@ class Settings
         );
 
         add_filter('plugin_action_links_' . $baseFile, [$this, 'filterPluginActions'], 10, 2);
+        add_filter('plugin_row_meta', function ($links, $file) use ($baseFile) {
+            return $file === $baseFile ? $this->filterPluginRowMeta($links) : $links;
+        }, 10, 2);
     }
 
     /**
@@ -143,6 +148,13 @@ class Settings
         ?>
         <div class="wrap">
             <h2>Contacts BMLT</h2>
+            <div class="card">
+                <h2><?php esc_html_e('Support the BMLT Project', 'contacts-bmlt'); ?></h2>
+                <p><?php esc_html_e('Contacts BMLT is built and maintained by volunteers. Your donations help cover hosting, content delivery, and the other services that keep BMLT tools free for everyone who uses them.', 'contacts-bmlt'); ?></p>
+                <p>
+                    <a href="<?php echo esc_url(self::DONATE_URL); ?>" target="_blank" rel="noopener noreferrer" class="button button-primary"><?php esc_html_e('Donate', 'contacts-bmlt'); ?></a>
+                </p>
+            </div>
             <form style="display:inline!important;" method="POST" id="contacts_bmlt_options" name="contacts_bmlt_options">
                 <?php wp_nonce_field('contactsbmltupdate-options'); ?>
 
@@ -314,6 +326,18 @@ class Settings
         $settings_link = '<a href="options-general.php?page=contacts-bmlt">Settings</a>';
         array_unshift($links, $settings_link);
         // before other links
+        return $links;
+    }
+
+    /**
+     * Add a "Donate" link to the plugin's row meta on the Plugins page.
+     *
+     * @param array $links The array of row meta links.
+     * @return array The modified array of row meta links.
+     */
+    public function filterPluginRowMeta(array $links): array
+    {
+        $links[] = '<a href="' . esc_url(self::DONATE_URL) . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Donate', 'contacts-bmlt') . '</a>';
         return $links;
     }
 
